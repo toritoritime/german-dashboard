@@ -66,8 +66,9 @@ root.innerHTML=`
 <div class="step"><b class="n">4</b><p><b>Speak each line until it's green.</b> Record, check the colours (green good, amber nearly, red missed), listen to yourself next to the original and re-record. Aim for 80% or more on every line before moving on. Do your character first, then the other one, then the whole dialogue.</p></div>
 <div class="step"><b class="n">5</b><p><b>Save your best run and play it back.</b> Hearing your whole conversation in one go shows you how far you've come, and makes the gaps obvious.</p></div>
 <div class="step"><b class="n">6</b><p><b>Add two to four phrases a day.</b> In Phrases: Learn the card, build the three sentences, then fill the slot with something true about <i>your</i> life (your plans, your friends, your polo) and say it out loud. Personal sentences stick far better than textbook ones.</p></div>
-<div class="step"><b class="n">7</b><p><b>Repeat for every block of 25.</b> At 50 words Story 2 opens, at 75 Story 3, and at 100 Story 4. Go back to earlier stories now and then: they should feel easier each time.</p></div>
-<div class="step"><b class="n">8</b><p><b>Level up.</b> When all of the first 100 words are <i>learnt</i>, words 101–200 open. When all 100 are <i>mastered</i> (each one scheduled three weeks or more ahead), <b>Clip questions</b> opens: you watch clips and answer questions about them in German, with an explanation and a memory tip whenever you get one wrong.</p></div>
+<div class="step"><b class="n">7</b><p><b>Quiz yourself a few times a week.</b> The <b>Quiz</b> tab gives you ten quick questions on the words you've studied: multiple choice, typed and spoken. It gets harder as you learn more words (new levels open at 25, 50, 100 and 150 words learnt), and words you get wrong come back more often. Use <i>Practise these again</i> at the end to clear your mistakes.</p></div>
+<div class="step"><b class="n">8</b><p><b>Repeat for every block of 25.</b> At 50 words Story 2 opens, at 75 Story 3, and at 100 Story 4. Go back to earlier stories now and then: they should feel easier each time.</p></div>
+<div class="step"><b class="n">9</b><p><b>Level up.</b> When all of the first 100 words are <i>learnt</i>, words 101–200 open. When all 100 are <i>mastered</i> (each one scheduled three weeks or more ahead), <b>Clip questions</b> opens: you watch clips and answer questions about them in German, with an explanation and a memory tip whenever you get one wrong.</p></div>
 </div>
 
 <h4>A good day (about 20–30 minutes)</h4>
@@ -75,7 +76,8 @@ root.innerHTML=`
 <tr><td>10 min</td><td>Study cards: reviews, then new words</td></tr>
 <tr><td>5 min</td><td>Shadow today's new words in Hear them spoken</td></tr>
 <tr><td>10 min</td><td>One dialogue: listen, then speak your lines</td></tr>
-<tr><td>5 min</td><td>Two or three phrases, with your own words in the slot</td></tr></table>
+<tr><td>5 min</td><td>Two or three phrases, with your own words in the slot</td></tr>
+<tr><td>3 min</td><td>A Quiz round (every other day is plenty)</td></tr></table>
 <p>Little and often beats one long session a week. If you're short on time, just do the Study cards: missing reviews is what sets you back most.</p>
 
 <h3>Getting set up</h3>

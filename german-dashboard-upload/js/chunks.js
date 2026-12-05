@@ -105,6 +105,11 @@ const LAB={new:'New',learning:'Learning',learnt:'Learnt',mastered:'Mastered'};
 function boldChunk(de,k){ // bold the words of the chunk inside an everyday example
  const W=new Set((k.chunk.toLowerCase().match(/[\p{L}']+/gu)||[]).filter(w=>w.length>1));
  return esc(de).replace(/[\p{L}']+/gu,w=>W.has(w.toLowerCase())?`<b>${w}</b>`:w)}
+function sayLine(k){ // the everyday example that actually contains the chunk, for "Say it"
+ const n=t=>t.toLowerCase().replace(/[^\p{L}' ]/gu,' ').split(/\s+/).filter(Boolean);
+ for(const p of k.chunk.split('/')){const ws=n(p.split('…')[0].replace(/\(.*?\)/g,''));if(!ws.length)continue;
+  for(const [de] of k.ex){const t=n(de);for(let i=0;i<=t.length-ws.length;i++)if(ws.every((w,j)=>t[i+j]===w))return de}}
+ return k.ex[0][0]}
 function exampleOf(k){const x=k.ctx.find(c=>c.kind==='exact');
  if(x&&CL[x.c]){const c=CL[x.c];return {html:hl(c.de,x.note).replace(/<mark class="chm">/g,'<b>').replace(/<\/mark>/g,'</b>'),en:c.en,spk:c.spk,src:'Said in the documentary'}}
  const [de,en]=k.ex[0];return {html:boldChunk(de,k),en,spk:'',src:k.ctx.length?'Everyday example · the documentary has a close relative under Hear it in context':'Everyday example · this chunk isn’t spoken in the documentary'}}
@@ -132,7 +137,7 @@ function learn(){const now=Date.now(),k=preview?cur:nextCard();if(S.day.d!==toda
   :`<div class="row">${shown?'':'<button class="btn pri" id="show">Show answer</button>'}${preview?'<button class="btn" id="pback">Back to study</button>':''}</div>`}
  <div class="row"><button class="btn" id="bSay">Say it</button><button class="btn" id="bHear">Hear it in context</button></div>
  </div>`);bind();const pb=root.querySelector('#pback');if(pb)pb.onclick=()=>{preview=false;shown=false;learn()};
- root.querySelector('#bSay').onclick=()=>hear(k.ex[0][0]);
+ root.querySelector('#bSay').onclick=()=>hear(sayLine(k));
  root.querySelector('#bHear').onclick=()=>{mode='context';render()}}
 function gradeChunk(g){const k=cur;if(!k||!shown||preview)return;const was=!st(k.id);S.cards[k.id]=sched(st(k.id),g,Date.now());if(was)S.day.n++;save();shown=false;learn()}
 document.addEventListener('keydown',e=>{const sec=document.getElementById('chunks');if(!sec||sec.hidden||mode!=='learn'||e.target.closest('input,textarea'))return;

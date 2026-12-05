@@ -341,7 +341,10 @@ function render(){({home,listen,speak,results}[view.name]||home)()}
 const mine=(s,l)=>sess.role==='all'||l.spk===sess.role;
 const rateSel=()=>`<span class="seg" id="rate"><button data-v="slow" aria-pressed="${rate===RATES.slow}">Slow</button><button data-v="normal" aria-pressed="${rate===1}">Normal</button></span>`;
 function bindRate(){qa('#rate button').forEach(b=>b.onclick=()=>{rate=RATES[b.dataset.v];localStorage.setItem('gd-rate',rate);qa('#rate button').forEach(x=>x.setAttribute('aria-pressed',x===b))})}
-function voicePanel(){const vs=voices();const f=pick('f'),m=pick('m');
+// The voice/key settings are for the site owner only. Shown in the Mac app (opened from a file or localhost)
+// or on the website when the address ends in ?settings or #settings.
+const OWNER=()=>{try{return location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&#]settings\b/.test(location.search+location.hash)}catch(e){return false}};
+function voicePanel(){if(!OWNER())return '';const vs=voices();const f=pick('f'),m=pick('m');
  const opt=(cur)=>vs.map(v=>`<option ${cur&&v.name===cur.name?'selected':''}>${esc(v.name)}</option>`).join('');
  const gopt=g=>{const cur=gVoice(g);return gList(g).concat(gAll().filter(v=>!gList(g).includes(v))).map(v=>`<option ${v.name===cur?'selected':''} value="${esc(v.name)}">${esc(v.name.replace('de-DE-',''))}${v.ssmlGender==='FEMALE'?' (female)':v.ssmlGender==='MALE'?' (male)':''}</option>`).join('')};
  const elopt=g=>{const cur=(elVoice(g)||{}).id;return EL.voices.map(v=>`<option value="${esc(v.id)}" ${v.id===cur?'selected':''}>${esc(v.name)}${v.g?' ('+esc(v.g)+')':''}${v.cat==='generated'?' · your design':v.cat==='premade'?' · default':''}</option>`).join('')};
@@ -444,7 +447,7 @@ async function home(){
  <hr style="border:0;border-top:1px solid var(--rule);margin:26px 0">
  <h2 style="font-size:22px">Saved dialogues</h2>
  <div>${S.length?S.map(x=>`<div class="sess"><div><b>${esc(x.title)}</b> <span class="note">· ${new Date(x.date).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})} · ${x.role==='all'?'every line':esc(x.role)+"'s part"}</span></div><b>${x.total==null?'–':x.total+'%'}</b><span class="ctrls"><button class="btn" data-open="${x.id}">Open</button><button class="iconb" data-del="${x.id}">Delete</button></span></div>`).join(''):'<p class="note">When you save a dialogue, it appears here with your recordings.</p>'}</div>`;
- bindVoices();
+ if(OWNER())bindVoices();
  qa('[data-s]').forEach(b=>b.onclick=()=>{const s=ST[+b.dataset.s];if(unlocked(s))return go({name:'listen',i:+b.dataset.s});
   const sp=b.querySelector('.lock');if(b.dataset.c){opened[s.id]=1;localStorage.setItem('gd-opened2',JSON.stringify(opened));go({name:'listen',i:+b.dataset.s})}else{b.dataset.c=1;sp.textContent='Click again to open it early'}});
  qa('[data-open]').forEach(b=>b.onclick=async()=>{const x=(await allSessions()).find(s=>s.id===b.dataset.open);if(x){sess=fromSaved(x);go({name:'results',i:ST.findIndex(s=>s.id===x.storyId)})}});
@@ -512,7 +515,7 @@ function speak(){
  if(take)q('#me').onclick=()=>{stopAll();player.src=take.url;player.play()};
 }
 function scoreBlock(sc){
- if(sc.total==null)return `<div class="banner">No words could be recognised in that recording, so it can't be marked yet. Your recording itself is fine: press ▶ My recording to hear it.${azOn()||gemReady()?'':' Connect Azure in the Voices &amp; marking panel (Dialogues home page) to have your recordings marked.'}<br><span class="note">Details: ${esc(sc.why||'')}</span></div>`;
+ if(sc.total==null)return `<div class="banner">No words could be recognised in that recording, so it can't be marked yet. Your recording itself is fine: press ▶ My recording to hear it.${azOn()||gemReady()?'':(OWNER()?' Connect Azure in the Voices &amp; marking panel (Dialogues home page) to have your recordings marked.':' Marking isn\'t switched on at the moment.')}<br><span class="note">Details: ${esc(sc.why||'')}</span></div>`;
  const tip=sc.total>=90?'Excellent!':sc.total>=75?'Good. Look at any amber or red words, then try again if you like.':sc.total>=55?'Getting there. Listen on Slow, then try again.':'Try again: listen on Slow and say it word by word.';
  const r=sc.rh;const rnote=r?`You took ${r.dur.toFixed(1)} s; the reading takes about ${r.ref.toFixed(1)} s${r.pauses?`, with ${r.pauses} long pause${r.pauses>1?'s':''}`:''}.`:'';
  return `<div class="scores">${ring(sc.total)}<div class="sc"><b>${sc.words}%</b><span>${sc.by==='Azure'?'Pronunciation accuracy':'Words said correctly'}</span></div><div class="sc"><b>${sc.rhythm==null?'–':sc.rhythm+'%'}</b><span>${sc.by==='Azure'?'Fluency':'Pace and flow'}</span></div><div class="sc heard">Heard${sc.by?' ('+esc(sc.by)+')':''}: <b>${esc(sc.heard||'…')}</b></div></div>

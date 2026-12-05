@@ -2,7 +2,7 @@
 // With a database configured (data/config.js › window.GD_DB) each person signs in with a username and password,
 // and their progress follows them to every device. Without one, it falls back to simple per-device profiles.
 (function(){
-const PER=['de100-srs','de25','gd-opened2','gd-best2','gd-rate','gd-quiz','gd-chunks'],PERS=new Set(PER);
+const PER=['de100-srs','de25','gd-opened2','gd-best2','gd-rate','gd-quiz','gd-chunks','gd-wquiz'],PERS=new Set(PER);
 // voice / marking settings shared by everyone with an account (so a new phone is ready as soon as you sign in)
 const SH=['gd-elkey','gd-elpick','gd-elvoices','gd-azkey','gd-azregion','gd-gkey','gd-gmodel','gd-gpick','gd-gon','gd-ckey'],SHS=new Set(SH);
 const S=Storage.prototype,raw={get:S.getItem,set:S.setItem,rem:S.removeItem};
@@ -53,11 +53,16 @@ function mergeSRS(x,y){x=J(x,null);y=J(y,null);if(!x)return y;if(!y)return x;
 function mergeQuiz(x,y){x=J(x,null);y=J(y,null);if(!x)return y;if(!y)return x;const r={...x.r};
  Object.keys(y.r||{}).forEach(k=>{const a=r[k],b=y.r[k];r[k]=!a?b:{ok:!!(a.ok||b.ok),n:Math.max(a.n||0,b.n||0),last:(a.t||0)>=(b.t||0)?a.last:b.last,t:Math.max(a.t||0,b.t||0)}});
  return {r,early:!!(x.early||y.early),t:Math.max(x.t||0,y.t||0)}}
+function mergeWQ(x,y){x=J(x,null);y=J(y,null);if(!x)return y;if(!y)return x;const w={...(x.w||{})};
+ Object.keys(y.w||{}).forEach(k=>{const a=w[k],b=y.w[k];w[k]=!a?b:{ok:Math.max(a.ok||0,b.ok||0),bad:Math.max(a.bad||0,b.bad||0),t:Math.max(a.t||0,b.t||0)}});
+ const seen=new Set(),rounds=(x.rounds||[]).concat(y.rounds||[]).filter(r=>{const k=r.t+':'+r.L;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.t-b.t).slice(-60);
+ return {v:1,w,rounds,updated:Math.max(x.updated||0,y.updated||0)}}
 function merge(a,b,special){a=a&&a.v?a:{v:{},t:{}};b=b&&b.v?b:{v:{},t:{}};const out={v:{},t:{}};
  new Set([...Object.keys(a.v),...Object.keys(b.v),...Object.keys(a.t||{}),...Object.keys(b.t||{})]).forEach(k=>{
   const av=a.v[k],bv=b.v[k];let v;
   if(special&&(k==='de100-srs'||k==='gd-chunks')&&av!=null&&bv!=null)v=JSON.stringify(mergeSRS(av,bv));
   else if(special&&k==='gd-quiz'&&av!=null&&bv!=null)v=JSON.stringify(mergeQuiz(av,bv));
+  else if(special&&k==='gd-wquiz'&&av!=null&&bv!=null)v=JSON.stringify(mergeWQ(av,bv));
   else if(special&&k==='gd-opened2'&&av!=null&&bv!=null)v=JSON.stringify(Object.assign({},J(bv,{}),J(av,{})));
   else{const ta=(a.t||{})[k]||0,tb=(b.t||{})[k]||0;v=ta===tb?(av!==undefined?av:bv):ta>tb?av:bv}
   if(v!==undefined)out.v[k]=v;out.t[k]=Math.max((a.t||{})[k]||0,(b.t||{})[k]||0)});
